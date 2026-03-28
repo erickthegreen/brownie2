@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>🍫 Anna Browneria.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <span class="brand-icon">🍫</span>
+    <div>
+      <div class="brand-name">Anna Browneria.</div>
+      <div class="brand-sub">ERP · Gestão Financeira</div>
+    </div>
+  </div>
+  <nav class="nav">
+    <a class="nav-item active" data-section="overview"><span class="icon">📊</span> Visão Geral</a>
+    <a class="nav-item" data-section="vendas_dia"><span class="icon">📋</span> Vendas do Dia</a>
+    <a class="nav-item" data-section="pix"><span class="icon">💚</span> PIX</a>
+    <a class="nav-item" data-section="ingredientes"><span class="icon">🥚</span> Ingredientes</a>
+    <a class="nav-item" data-section="despesas"><span class="icon">💸</span> Despesas</a>
+    <a class="nav-item" data-section="vendas"><span class="icon">🛒</span> Vendas (Histórico)</a>
+    <a class="nav-item" data-section="produtos"><span class="icon">🍰</span> Produtos</a>
+    <a class="nav-item" data-section="agenda"><span class="icon">📅</span> Agenda</a>
+    <a class="nav-item" data-section="projecao"><span class="icon">📈</span> Projeção</a>
+    <a class="nav-item" data-section="lancamentos"><span class="icon">➕</span> Registrar</a>
+  </nav>
+  <div class="sidebar-period">
+    <label>Período</label>
+    <select id="selMes" class="input" style="margin-bottom:6px">
+      <option value="1">Janeiro</option><option value="2">Fevereiro</option>
+      <option value="3">Março</option><option value="4">Abril</option>
+      <option value="5">Maio</option><option value="6">Junho</option>
+      <option value="7">Julho</option><option value="8">Agosto</option>
+      <option value="9">Setembro</option><option value="10">Outubro</option>
+      <option value="11">Novembro</option><option value="12">Dezembro</option>
+    </select>
+    <select id="selAno" class="input" style="margin-bottom:6px">
+      <option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option>
+    </select>
+    <button class="btn-filtrar" onclick="carregar()">Filtrar</button>
+  </div>
+  <div class="sidebar-footer">Anna Browneria. </div>
+</aside>
+
+<main class="main">
+  <header class="top-header">
+    <div>
+      <h1 class="page-title" id="pageTitle">Visão Geral</h1>
+      <p class="page-subtitle" id="pageSub">Resumo financeiro do mês</p>
+    </div>
+    <span id="dataHoje" class="data-badge"></span>
+  </header>
+
+  <!-- ══ OVERVIEW ══════════════════════════════════════════ -->
+  <section id="section-overview" class="section active">
+    <div class="kpi-grid">
+      <div class="kpi-card ac-green"><div class="kpi-label">Receita Total</div><div class="kpi-value" id="kReceita">—</div><div class="kpi-icon">💰</div></div>
+      <div class="kpi-card ac-gold"><div class="kpi-label">Lucro Líquido</div><div class="kpi-value" id="kLucro">—</div><div class="kpi-icon">✨</div></div>
+      <div class="kpi-card ac-rose"><div class="kpi-label">Margem</div><div class="kpi-value" id="kMargem">—</div><div class="kpi-icon">📐</div></div>
+      <div class="kpi-card ac-brown"><div class="kpi-label">Itens Vendidos</div><div class="kpi-value" id="kItens">—</div><div class="kpi-icon">🍫</div></div>
+      <div class="kpi-card ac-blue"><div class="kpi-label">Ticket Médio/Dia</div><div class="kpi-value" id="kTicket">—</div><div class="kpi-icon">📅</div></div>
+      <div class="kpi-card ac-purple"><div class="kpi-label">Total Despesas</div><div class="kpi-value" id="kDesp">—</div><div class="kpi-icon">🧾</div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px">
+      <div class="meta-header">
+        <div><div class="card-title">🎯 Meta Mensal</div><div id="metaTexto" class="meta-sub"></div></div>
+        <button class="btn btn-sm" onclick="abrirMeta()">✏️ Editar meta</button>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
+      <div class="meta-pct" id="metaPct"></div>
+    </div>
+
+    <div class="chart-row">
+      <div class="card"><div class="card-title">📆 Receita vs Lucro por Dia</div><canvas id="cDiario" height="100"></canvas></div>
+      <div class="card"><div class="card-title">🥧 Distribuição Financeira</div><canvas id="cPizza" height="200"></canvas></div>
+    </div>
+  </section>
+
+  <!-- ══ VENDAS DO DIA ══════════════════════════════════════ -->
+  <section id="section-vendas_dia" class="section">
+
+    <!-- KPIs de hoje -->
+    <div class="hoje-kpis">
+      <div class="hoje-card hc-green">
+        <div class="hoje-label">💰 Receita Hoje</div>
+        <div class="hoje-value" id="kHojeReceita">—</div>
+      </div>
+      <div class="hoje-card hc-gold">
+        <div class="hoje-label">✨ Lucro Hoje</div>
+        <div class="hoje-value" id="kHojeLucro">—</div>
+      </div>
+      <div class="hoje-card hc-pix">
+        <div class="hoje-label">💚 PIX Hoje</div>
+        <div class="hoje-value" id="kHojePix">—</div>
+      </div>
+    </div>
+
+    <div class="lancamento-grid">
+      <!-- Formulário de lançamento -->
+      <div class="card">
+        <div class="card-title">📋 Lançar Venda do Dia</div>
+        <div class="form-group">
+          <label>Descrição da Venda</label>
+          <input type="text" id="vdDesc" class="input" placeholder="Ex: Brownie Nutella + Oreo (cliente João)"/>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Valor Total (R$)</label>
+            <input type="number" id="vdValor" class="input" step="0.01" placeholder="0,00"/>
+          </div>
+          <div class="form-group">
+            <label>Custo (R$) — opcional</label>
+            <input type="number" id="vdCusto" class="input" step="0.01" placeholder="0,00"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Forma de Pagamento</label>
+            <select id="vdForma" class="input">
+              <option>Dinheiro</option>
+              <option>PIX</option>
+              <option>Cartão</option>
+              <option>Fiado</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Observação (opcional)</label>
+            <input type="text" id="vdObs" class="input" placeholder="Ex: entrega agendada"/>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="salvarVendaDia()">✅ Lançar Venda</button>
+
+        <div class="section-divider" style="margin-top:20px"><span>Resumo do Dia</span></div>
+        <div class="resumo-row" style="grid-template-columns:repeat(3,1fr)">
+          <div class="resumo-box"><div class="resumo-label">Total Lançado</div><div class="resumo-value gold" id="vdTotal">—</div></div>
+          <div class="resumo-box"><div class="resumo-label">Lucro</div><div class="resumo-value green" id="vdLucro">—</div></div>
+          <div class="resumo-box"><div class="resumo-label">Lançamentos</div><div class="resumo-value" id="vdQtd">—</div></div>
+        </div>
+      </div>
+
+      <!-- Lista de vendas do dia -->
+      <div class="card">
+        <div class="toolbar">
+          <div class="toolbar-title">📋 Vendas Lançadas Hoje</div>
+          <button class="btn btn-sm" onclick="renderVendasDia()">🔄 Atualizar</button>
+        </div>
+        <div id="listaVendasDia">
+          <div class="empty-state">📋 Nenhuma venda lançada hoje ainda.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ PIX ════════════════════════════════════════════════ -->
+  <section id="section-pix" class="section">
+
+    <div class="lancamento-grid">
+      <!-- Formulário PIX -->
+      <div class="card">
+        <div class="card-title">💚 Registrar PIX Recebido</div>
+        <div class="form-group">
+          <label>Valor Recebido (R$)</label>
+          <input type="number" id="pixValor" class="input" step="0.01" placeholder="0,00"/>
+        </div>
+        <div class="form-group">
+          <label>Remetente (opcional)</label>
+          <input type="text" id="pixRemetente" class="input" placeholder="Ex: Maria Silva"/>
+        </div>
+        <div class="form-group">
+          <label>Descrição (opcional)</label>
+          <input type="text" id="pixDesc" class="input" placeholder="Ex: Pedido brownie nutella"/>
+        </div>
+        <button class="btn btn-pix" style="width:100%" onclick="salvarPix()">💚 Registrar PIX</button>
+
+        <div class="section-divider" style="margin-top:20px"><span>Resumo PIX Hoje</span></div>
+        <div class="resumo-row" style="grid-template-columns:1fr 1fr">
+          <div class="resumo-box">
+            <div class="resumo-label">Total PIX</div>
+            <div class="resumo-value pix-color" id="pixTotalHoje">—</div>
+          </div>
+          <div class="resumo-box">
+            <div class="resumo-label">Recebimentos</div>
+            <div class="resumo-value" id="pixQtdHoje">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lista PIX -->
+      <div class="card">
+        <div class="toolbar">
+          <div class="toolbar-title">💚 PIX Recebidos Hoje</div>
+          <button class="btn btn-sm" onclick="renderPix()">🔄 Atualizar</button>
+        </div>
+        <div id="listaPix">
+          <div class="empty-state">💚 Nenhum PIX registrado hoje.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ INGREDIENTES ══════════════════════════════════════ -->
+  <section id="section-ingredientes" class="section">
+    <div class="resumo-row">
+      <div class="resumo-box"><div class="resumo-label">Total Ingredientes</div><div class="resumo-value" id="igTotal">—</div></div>
+      <div class="resumo-box"><div class="resumo-label">Custo Total Estoque</div><div class="resumo-value gold" id="igCusto">—</div></div>
+      <div class="resumo-box"><div class="resumo-label">Itens Cadastrados</div><div class="resumo-value" id="igQtd">—</div></div>
+      <div class="resumo-box"><div class="resumo-label">Mais Caro</div><div class="resumo-value red" id="igCaro">—</div></div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <div class="toolbar-title">🥚 Estoque de Ingredientes</div>
+        <button class="btn btn-primary" onclick="abrirIngrediente()">+ Adicionar Ingrediente</button>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl" id="tblIng">
+          <thead><tr>
+            <th>Ingrediente</th><th>Categoria</th><th>Qtd. em Estoque</th>
+            <th>Unidade</th><th>Preço Unit.</th><th>Total</th><th>Ações</th>
+          </tr></thead>
+          <tbody id="bodyIng"></tbody>
+          <tfoot id="footIng"></tfoot>
+        </table>
+      </div>
+    </div>
+    <div class="card mt">
+      <div class="card-title">💹 Custo por Ingrediente</div>
+      <canvas id="cIngredientes" height="90"></canvas>
+    </div>
+  </section>
+
+  <!-- ══ DESPESAS ═══════════════════════════════════════════ -->
+  <section id="section-despesas" class="section">
+    <div class="resumo-row">
+      <div class="resumo-box"><div class="resumo-label">Total Despesas</div><div class="resumo-value red" id="dTotal">—</div></div>
+      <div class="resumo-box"><div class="resumo-label">Pagas</div><div class="resumo-value green" id="dPagas">—</div></div>
+      <div class="resumo-box"><div class="resumo-label">Pendentes</div><div class="resumo-value gold" id="dPend">—</div></div>
+      <div class="resumo-box"><div class="resumo-label">Qtd. Despesas</div><div class="resumo-value" id="dQtd">—</div></div>
+    </div>
+    <div class="chart-row">
+      <div class="card">
+        <div class="toolbar">
+          <div class="toolbar-title">🧾 Lista de Despesas</div>
+          <button class="btn btn-primary" onclick="abrirDespesa()">+ Nova Despesa</button>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Descrição</th><th>Categoria</th><th>Valor</th><th>Vencimento</th><th>Status</th><th>Ações</th></tr></thead>
+            <tbody id="bodyDesp"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">🥧 Por Categoria</div>
+        <canvas id="cDespCat" height="240"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ VENDAS (HISTÓRICO) ══════════════════════════════════ -->
+  <section id="section-vendas" class="section">
+    <div class="card"><div class="card-title">📊 Vendas por Dia (itens)</div><canvas id="cVendasDia" height="90"></canvas></div>
+    <div class="chart-row mt">
+      <div class="card">
+        <div class="card-title">🏆 Mais Vendidos</div>
+        <div id="rankMais" class="ranking-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">📉 Menos Vendidos</div>
+        <div id="rankMenos" class="ranking-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ PRODUTOS ════════════════════════════════════════════ -->
+  <section id="section-produtos" class="section">
+    <div class="card">
+      <div class="toolbar">
+        <div class="toolbar-title">🍫 Catálogo de Produtos</div>
+        <button class="btn btn-primary" onclick="abrirProduto()">+ Novo Produto</button>
+      </div>
+      <p style="font-size:.8rem;color:var(--text3);margin-bottom:14px">
+        Use o ✏️ para editar ou 🗑️ para remover cada produto. Clique em "+ Novo Produto" para adicionar.
+      </p>
+      <div class="produtos-grid" id="prodGrid"></div>
+    </div>
+    <div class="card mt">
+      <div class="card-title">💹 Comparativo: Preço de Venda × Custo</div>
+      <canvas id="cProdutos" height="90"></canvas>
+    </div>
+  </section>
+
+  <!-- ══ AGENDA ══════════════════════════════════════════════ -->
+  <section id="section-agenda" class="section">
+    <div class="agenda-layout">
+      <div class="calendar-wrap">
+        <div class="cal-header">
+          <button class="cal-nav" onclick="calNav(-1)">◀</button>
+          <div class="cal-month" id="calMes"></div>
+          <button class="cal-nav" onclick="calNav(1)">▶</button>
+        </div>
+        <div class="cal-days-header">
+          <div class="cal-day-name">Dom</div><div class="cal-day-name">Seg</div>
+          <div class="cal-day-name">Ter</div><div class="cal-day-name">Qua</div>
+          <div class="cal-day-name">Qui</div><div class="cal-day-name">Sex</div>
+          <div class="cal-day-name">Sáb</div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="font-size:.78rem;color:var(--text2);margin-bottom:8px;font-weight:600">ADICIONAR EVENTO</div>
+          <div class="form-group"><label>Dia selecionado</label><input type="date" id="evData" class="input"/></div>
+          <div class="form-group"><label>Título do evento</label><input type="text" id="evTitulo" class="input" placeholder="Ex: Entrega cliente"/></div>
+          <div class="form-group"><label>Descrição (opcional)</label><input type="text" id="evDesc" class="input" placeholder="Detalhes..."/></div>
+          <div class="form-group">
+            <label>Cor</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap" id="evCores">
+              <div class="cor-opt" data-cor="#e8502a" style="width:24px;height:24px;border-radius:50%;background:#e8502a;cursor:pointer;border:2px solid transparent" onclick="selecionarCor('#e8502a',this)"></div>
+              <div class="cor-opt" data-cor="#2e7d32" style="width:24px;height:24px;border-radius:50%;background:#2e7d32;cursor:pointer;border:2px solid transparent" onclick="selecionarCor('#2e7d32',this)"></div>
+              <div class="cor-opt" data-cor="#1565c0" style="width:24px;height:24px;border-radius:50%;background:#1565c0;cursor:pointer;border:2px solid transparent" onclick="selecionarCor('#1565c0',this)"></div>
+              <div class="cor-opt" data-cor="#6a1b9a" style="width:24px;height:24px;border-radius:50%;background:#6a1b9a;cursor:pointer;border:2px solid transparent" onclick="selecionarCor('#6a1b9a',this)"></div>
+              <div class="cor-opt" data-cor="#c8732a" style="width:24px;height:24px;border-radius:50%;background:#c8732a;cursor:pointer;border:2px solid transparent" onclick="selecionarCor('#c8732a',this)"></div>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="width:100%" onclick="addEvento()">📅 Salvar Evento</button>
+          <div id="msgEvento" class="msg"></div>
+        </div>
+      </div>
+      <div class="agenda-eventos">
+        <div class="card-title">📋 Eventos do Mês</div>
+        <div id="eventoList" class="evento-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ PROJEÇÃO ════════════════════════════════════════════ -->
+  <section id="section-projecao" class="section">
+    <div class="card">
+      <div class="card-title">💰 Gráfico 1 — Receita, Lucro e Custo por Mês</div>
+      <p class="card-desc">Comparativo dos últimos 6 meses com receita total, lucro líquido e custo variável lado a lado.</p>
+      <canvas id="cGraficoLucro" height="100"></canvas>
+    </div>
+    <div class="card mt">
+      <div class="card-title">💸 Gráfico 2 — Despesas por Categoria</div>
+      <p class="card-desc">Onde está indo o dinheiro? Cada categoria de despesa ordenada do maior para o menor valor.</p>
+      <canvas id="cGraficoDespesas" height="90"></canvas>
+    </div>
+    <div class="card mt">
+      <div class="card-title">🔮 Gráfico 3 — Projeção dos Próximos 3 Meses</div>
+      <p class="card-desc">Linha sólida = histórico real · Linha tracejada = estimativa com crescimento de 5%/mês.</p>
+      <canvas id="cGraficoProjecao" height="100"></canvas>
+    </div>
+    <div class="proj-cards" id="projCards"></div>
+    <div class="card mt">
+      <div class="card-title">💡 Insights Automáticos</div>
+      <div id="insightsList" class="insights-list"></div>
+    </div>
+  </section>
+
+  <!-- ══ REGISTRAR ═══════════════════════════════════════════ -->
+  <section id="section-lancamentos" class="section">
+    <div class="lancamento-grid">
+      <div class="card">
+        <div class="card-title">🛒 Registrar Venda (Histórico)</div>
+        <div class="form-group"><label>Produto</label><select id="vProduto" class="input"></select></div>
+        <div class="form-row">
+          <div class="form-group"><label>Quantidade</label><input type="number" id="vQtd" class="input" value="1" min="1"/></div>
+          <div class="form-group"><label>Data</label><input type="date" id="vData" class="input"/></div>
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="regVenda()">✅ Registrar Venda</button>
+        <div id="msgVenda" class="msg"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">💸 Adicionar Despesa Rápida</div>
+        <div class="form-group"><label>Nome</label><input type="text" id="dNome" class="input" placeholder="Ex: Fardos de chocolate"/></div>
+        <div class="form-row">
+          <div class="form-group"><label>Valor (R$)</label><input type="number" id="dValor" class="input" step="0.01"/></div>
+          <div class="form-group"><label>Vencimento (dia)</label><input type="text" id="dVenc" class="input" placeholder="Ex: 10"/></div>
+        </div>
+        <div class="form-group"><label>Categoria</label>
+          <select id="dCat" class="input">
+            <option>Fixa</option><option>Insumo</option><option>Utilidade</option>
+            <option>Marketing</option><option>Plataforma</option><option>Variável</option><option>Outros</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="regDespesa()">✅ Adicionar Despesa</button>
+        <div id="msgDesp2" class="msg"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ── Modal Produto ─────────────────────────────────────── -->
+<div id="modalProd" class="modal-overlay" style="display:none">
+  <div class="modal">
+    <h3 id="modalProdTitle">🍫 Novo Produto</h3>
+    <input type="hidden" id="prodId"/>
+    <div class="form-group"><label>Nome do Produto</label><input type="text" id="prodNome" class="input" placeholder="Ex: Brownie Nutella"/></div>
+    <div class="form-row">
+      <div class="form-group"><label>Preço de Venda (R$)</label><input type="number" id="prodPreco" class="input" step="0.01"/></div>
+      <div class="form-group"><label>Custo de Produção (R$)</label><input type="number" id="prodCusto" class="input" step="0.01"/></div>
+    </div>
+    <div class="form-group"><label>Categoria</label>
+      <select id="prodCat" class="input">
+        <option>Clássico</option><option>Premium</option><option>Especial</option>
+        <option>Combo</option><option>Outros</option>
+      </select>
+    </div>
+    <div id="msgModalProd" class="msg"></div>
+    <div class="modal-btns">
+      <button class="btn btn-sm" onclick="fecharModal('modalProd')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarProduto()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modal Ingrediente ─────────────────────────────────── -->
+<div id="modalIng" class="modal-overlay" style="display:none">
+  <div class="modal">
+    <h3 id="modalIngTitle">🥚 Adicionar Ingrediente</h3>
+    <input type="hidden" id="ingId"/>
+    <div class="form-group"><label>Nome do Ingrediente</label><input type="text" id="ingNome" class="input" placeholder="Ex: Chocolate em pó"/></div>
+    <div class="form-row">
+      <div class="form-group"><label>Quantidade</label><input type="number" id="ingQtd" class="input" step="0.01" placeholder="0"/></div>
+      <div class="form-group"><label>Unidade</label>
+        <select id="ingUnidade" class="input">
+          <option>kg</option><option>g</option><option>L</option><option>ml</option>
+          <option>un</option><option>dúzia</option><option>pacote</option><option>caixa</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Preço por Unidade (R$)</label><input type="number" id="ingPreco" class="input" step="0.01"/></div>
+      <div class="form-group"><label>Categoria</label>
+        <select id="ingCat" class="input">
+          <option>Base</option><option>Gordura</option><option>Proteína</option>
+          <option>Recheio</option><option>Embalagem</option><option>Outros</option>
+        </select>
+      </div>
+    </div>
+    <div id="msgModalIng" class="msg"></div>
+    <div class="modal-btns">
+      <button class="btn btn-sm" onclick="fecharModal('modalIng')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarIngrediente()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modal Despesa ─────────────────────────────────────── -->
+<div id="modalDesp" class="modal-overlay" style="display:none">
+  <div class="modal">
+    <h3 id="modalDespTitle">💸 Nova Despesa</h3>
+    <input type="hidden" id="despId"/>
+    <div class="form-group"><label>Nome / Descrição</label><input type="text" id="despNome" class="input" placeholder="Ex: Aluguel"/></div>
+    <div class="form-row">
+      <div class="form-group"><label>Valor (R$)</label><input type="number" id="despValor" class="input" step="0.01"/></div>
+      <div class="form-group"><label>Vencimento (dia do mês)</label><input type="text" id="despVenc" class="input" placeholder="Ex: 05"/></div>
+    </div>
+    <div class="form-group"><label>Categoria</label>
+      <select id="despCat" class="input">
+        <option>Fixa</option><option>Insumo</option><option>Utilidade</option>
+        <option>Marketing</option><option>Plataforma</option><option>Variável</option><option>Outros</option>
+      </select>
+    </div>
+    <div id="msgModalDesp" class="msg"></div>
+    <div class="modal-btns">
+      <button class="btn btn-sm" onclick="fecharModal('modalDesp')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarDespesa()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modal Meta ─────────────────────────────────────────── -->
+<div id="modalMeta" class="modal-overlay" style="display:none">
+  <div class="modal">
+    <h3>🎯 Editar Meta Mensal</h3>
+    <div class="form-group"><label>Meta de Receita (R$)</label><input type="number" id="inputMeta" class="input" step="50"/></div>
+    <div class="modal-btns">
+      <button class="btn btn-sm" onclick="fecharModal('modalMeta')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarMeta()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Loading Spinner ── -->
+<div id="loadingSpinner"><div class="spinner"></div></div>
+
+<!-- ── Modal Confirmação ── -->
+<div id="modalConfirm" class="modal-overlay" style="display:none">
+  <div class="modal modal-confirm">
+    <h3>⚠️ Confirmação</h3>
+    <p id="confirmMsg">Deseja continuar?</p>
+    <div class="modal-btns">
+      <button class="btn btn-sm" id="btnConfirmNo">Cancelar</button>
+      <button class="btn btn-danger" id="btnConfirmOk">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
